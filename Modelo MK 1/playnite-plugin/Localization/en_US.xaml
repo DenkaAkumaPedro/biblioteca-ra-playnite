@@ -14,6 +14,9 @@
     <sys:String x:Key="LOCBibliotecaRAExtensionsLabel">File extensions to check:</sys:String>
     <sys:String x:Key="LOCBibliotecaRAExtensionsTooltip">Comma-separated list, with or without leading dot. Leave empty to check every file.</sys:String>
     <sys:String x:Key="LOCBibliotecaRADetectLabel">Detect installed ROMs by MD5 hash</sys:String>
+    <sys:String x:Key="LOCBibliotecaRADetectHelp">Detection marks games as installed and the addon configures the play action by itself using a compatible emulator already set up in Playnite (Library → Configure emulators). The launch configuration does not come along: if no compatible emulator is available, the action keeps pointing to the ROM and you can set it up manually in Edit game → Actions.</sys:String>
+    <sys:String x:Key="LOCBibliotecaRALaunchNotify">{0} game(s) set up to launch via emulator; {1} without a compatible emulator.</sys:String>
+    <sys:String x:Key="LOCBibliotecaRALaunchNotifyAll">{0} game(s) set up to launch via emulator; none without a compatible emulator.</sys:String>
     <sys:String x:Key="LOCBibliotecaRAActivitySectionLabel">Activity and playtime:</sys:String>
     <sys:String x:Key="LOCBibliotecaRASyncActivityLabel">Sync last played (LastActivity)</sys:String>
     <sys:String x:Key="LOCBibliotecaRASyncPlaytimeLabel">Sync playtime</sys:String>

@@ -52,6 +52,10 @@
 
         <CheckBox Content="{DynamicResource LOCBibliotecaRADetectLabel}"
                   IsChecked="{Binding Settings.DetectInstalled}"/>
+        <TextBlock Text="{DynamicResource LOCBibliotecaRADetectHelp}"
+                   TextWrapping="Wrap"
+                   Foreground="Gray"
+                   Margin="0,4,0,8"/>
 
         <TextBlock Text="{DynamicResource LOCBibliotecaRAActivitySectionLabel}"
                    FontWeight="Bold"

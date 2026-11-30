@@ -17,10 +17,10 @@ para a biblioteca do usuário.
 | 4 | Configuração | Campo para a Web API Key, **usuário do RA**, pastas de ROM a varrer, botões de ação |
 | 5 | Atividade e tempo de jogo | `LastActivity` (última vez jogado, só avança), `PlayCount` (= 1 com atividade) e `Playtime` = **max(local, RA)** por jogo; escrita no `OnLibraryUpdated` com caches próprios (`activity_*.json`); checkboxes de sync; opcional: **sessões incrementais por jogo no plugin GameActivity** (padrão do addon AniList, via reflexão — o GA ignora `Playtime` do Playnite e só soma as sessões próprias; a soma das sessões da extensão é a base, cada sync anexa só o delta datado na última vez jogado) |
 | 6 | Pastas dos jogos | Botão "Importar pastas dos jogos": coleta diretórios de `Game.Roms[].Path` + `GameActions` Type File dos jogos do Playnite para a lista de pastas |
+| 7 | Execução via emulador (1.0.0) | A cada atualização de biblioteca, os jogos instalados com ação `File` de ROM ganham `GameAction` **Emulator** automática: casa a extensão da ROM (obrigatória) com os perfis dos emuladores do Playnite, plataforma como desempate; ROM garantida em `Roms[0]`; sem compatível mantém `File` + notificação (`LaunchActionService`) |
 
 ### Fora do escopo (backlog para depois)
 
-- Integração com emuladores (abrir jogo pelo emulador via `GameAction`)
 - Download de ROMs / links de MEGA
 - Conquistas, badges, pontos, leaderboards do RA
 - Sincronização de progresso de jogos
@@ -277,9 +277,12 @@ Biblioteca RA no Playnite\
         │   ├── RaApiModels.cs    deserialização das respostas do RA
         │   └── RaSettings.cs     settings do addon
         ├── Services\
-        │   ├── ApiClient.cs      HttpClient, API key, retry, rate limit
-        │   ├── CatalogService.cs biblioteca da conta + cache de hashes
-        │   └── HashService.cs    MD5 + varredura de pastas
+        │   ├── ApiClient.cs           HttpClient, API key, retry, rate limit
+        │   ├── CatalogService.cs      biblioteca da conta + cache de hashes
+        │   ├── HashService.cs         MD5 + varredura de pastas
+        │   ├── ActivityService.cs     última vez jogado + tempo de jogo (RA)
+        │   ├── GameActivityWriter.cs  sessões incrementais no GameActivity
+        │   └── LaunchActionService.cs ação Emulator automática (1.0.0)
         └── Localization\
             ├── pt_BR.xaml
             └── en_US.xaml

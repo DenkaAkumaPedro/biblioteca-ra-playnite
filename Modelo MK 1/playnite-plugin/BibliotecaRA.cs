@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using BibliotecaRA.Models;
@@ -22,6 +23,7 @@ namespace BibliotecaRA
         private readonly CatalogService catalogService;
         private readonly HashService hashService;
         private readonly ActivityService activityService;
+        private readonly LaunchActionService launchActionService;
         private readonly SemaphoreSlim activityLock = new SemaphoreSlim(1, 1);
 
         public override Guid Id { get; } = Guid.Parse("46ec2715-329d-4e68-98ca-a35b7259cc5a");
@@ -37,6 +39,7 @@ namespace BibliotecaRA
             catalogService = new CatalogService(apiClient, () => settings.Settings, GetPluginUserDataPath());
             hashService = new HashService();
             activityService = new ActivityService(apiClient, () => settings.Settings, GetPluginUserDataPath());
+            launchActionService = new LaunchActionService(api, Id, logger);
             Properties = new LibraryPluginProperties
             {
                 HasSettings = true
@@ -198,6 +201,10 @@ namespace BibliotecaRA
             if (installed.TryGetValue(id, out var romPath))
             {
                 metadata.IsInstalled = true;
+                metadata.Roms = new List<GameRom>
+                {
+                    new GameRom(GetRomName(romPath), romPath)
+                };
                 metadata.GameActions = new List<GameAction>
                 {
                     new GameAction
@@ -210,6 +217,24 @@ namespace BibliotecaRA
             }
 
             return metadata;
+        }
+
+        private static string GetRomName(string path)
+        {
+            try
+            {
+                var name = Path.GetFileNameWithoutExtension(path);
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    return name;
+                }
+            }
+            catch (ArgumentException)
+            {
+                // Caminho com caracteres inválidos; usa o caminho como nome.
+            }
+
+            return path;
         }
 
         public override ISettings GetSettings(bool firstRunSettings)
@@ -225,6 +250,11 @@ namespace BibliotecaRA
         public override void OnLibraryUpdated(OnLibraryUpdatedEventArgs args)
         {
             base.OnLibraryUpdated(args);
+
+            // Passada síncrona antes dos guards de atividade: converte ações
+            // File → Emulador para jogos novos e antigos sem disputar com o
+            // Task.Run da sincronização de atividade.
+            ConfigureLaunchActions();
 
             var currentSettings = settings.Settings;
             if (!currentSettings.SyncActivity && !currentSettings.SyncPlaytime)
@@ -293,6 +323,63 @@ namespace BibliotecaRA
         internal Task TestConnectionAsync(CancellationToken ct)
         {
             return apiClient.TestConnectionAsync(ct);
+        }
+
+        private void ConfigureLaunchActions()
+        {
+            LaunchActionResult result;
+            try
+            {
+                result = launchActionService.ConfigureInstalledGames();
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Falha ao configurar ações de execução por emulador.");
+                PlayniteApi.Notifications.Add(
+                    "Biblioteca RA",
+                    "Falha ao configurar execução por emulador: " + e.Message,
+                    NotificationType.Error);
+                return;
+            }
+
+            var currentSettings = settings.Settings;
+            var countChanged = currentSettings.LastUnmatchedLaunchCount != result.Unmatched;
+            if (countChanged)
+            {
+                currentSettings.LastUnmatchedLaunchCount = result.Unmatched;
+                SavePluginSettings(currentSettings);
+            }
+
+            if (result.Converted > 0)
+            {
+                var key = result.Unmatched == 0
+                    ? "LOCBibliotecaRALaunchNotifyAll"
+                    : "LOCBibliotecaRALaunchNotify";
+                PlayniteApi.Notifications.Add(
+                    "Biblioteca RA",
+                    FormatLaunchNotification(key, result.Converted, result.Unmatched),
+                    NotificationType.Info);
+            }
+            else if (countChanged && result.Unmatched > 0)
+            {
+                PlayniteApi.Notifications.Add(
+                    "Biblioteca RA",
+                    FormatLaunchNotification(
+                        "LOCBibliotecaRALaunchNotify", 0, result.Unmatched),
+                    NotificationType.Info);
+            }
+        }
+
+        private string FormatLaunchNotification(string key, int converted, int unmatched)
+        {
+            var template = PlayniteApi.Resources.GetString(key);
+            if (string.IsNullOrEmpty(template))
+            {
+                template = "{0} jogo(s) configurado(s) para executar via emulador; " +
+                           "{1} sem emulador compatível.";
+            }
+
+            return string.Format(template, converted, unmatched);
         }
 
         internal async Task<string> RefreshLibraryAsync(

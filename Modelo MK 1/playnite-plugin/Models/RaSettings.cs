@@ -15,6 +15,7 @@ namespace BibliotecaRA.Models
         private bool syncActivity = true;
         private bool syncPlaytime = true;
         private bool writeGameActivitySessions = true;
+        private int lastUnmatchedLaunchCount = -1;
 
         public string ApiKey
         {
@@ -68,6 +69,12 @@ namespace BibliotecaRA.Models
         {
             get => writeGameActivitySessions;
             set => SetValue(ref writeGameActivitySessions, value);
+        }
+
+        public int LastUnmatchedLaunchCount
+        {
+            get => lastUnmatchedLaunchCount;
+            set => SetValue(ref lastUnmatchedLaunchCount, value);
         }
     }
 }

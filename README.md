@@ -4,9 +4,10 @@ Addon para o **Playnite** que importa o catálogo do
 [RetroAchievements](https://retroachievements.org) para a biblioteca do
 usuário, detectando quais ROMs você já tem no PC por hash MD5.
 
-> **Versão: 0.1.3** — importação + atividade/tempo de jogo, com
-> tratamento de rate limit do RA (429) e sessões **incrementais** no
-> GameActivity. Veja
+> **Versão: 1.0.0** — importação + atividade/tempo de jogo, com
+> tratamento de rate limit do RA (429), sessões **incrementais** no
+> GameActivity e **configuração automática da execução via emulador**.
+> Veja
 > [PLANO.md](PLANO.md) para o escopo completo e [REGRAS.md](REGRAS.md) para
 > as regras de operação deste projeto.
 
@@ -22,7 +23,13 @@ usuário, detectando quais ROMs você já tem no PC por hash MD5.
 - O catálogo completo do RA **não** é importado — só é baixado como cache
   interno de hashes, e apenas se a detecção de ROMs estiver ligada
 - Preenche: nome, plataforma, ícone e link para a página do jogo no RA
-- Jogo detectado como instalado ganha `GameAction` apontando para a ROM
+- Jogo detectado como instalado ganha `GameAction` apontando para a ROM e,
+  a cada atualização de biblioteca, o addon **configura a execução via
+  emulador** sozinho: casa a extensão da ROM (e a plataforma, como
+  desempate) com os perfis dos emuladores já configurados no Playnite e
+  troca a ação `File` por `Emulator` (mantendo a ROM em `Roms`). Sem
+  emulador compatível, a ação continua apontando para a ROM e uma
+  notificação avisa quantos jogos ficaram sem emulador
 - **Sincroniza atividade e tempo de jogo** a cada atualização de biblioteca:
   - `LastActivity` = última vez jogado no RA (só avança, nunca retrocede)
   - `PlayCount` = 1 quando há atividade no RA e estava zerado

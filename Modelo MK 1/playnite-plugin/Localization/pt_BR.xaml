@@ -14,6 +14,9 @@
     <sys:String x:Key="LOCBibliotecaRAExtensionsLabel">Extensões de arquivo a verificar:</sys:String>
     <sys:String x:Key="LOCBibliotecaRAExtensionsTooltip">Lista separada por vírgulas, com ou sem ponto. Deixe vazio para verificar todos os arquivos.</sys:String>
     <sys:String x:Key="LOCBibliotecaRADetectLabel">Detectar ROMs instaladas por hash MD5</sys:String>
+    <sys:String x:Key="LOCBibliotecaRADetectHelp">Detectar marca os jogos como instalados e o addon configura sozinho a ação de execução usando um emulador compatível já configurado no Playnite (Biblioteca → Configurar emuladores). A configuração de execução não vem junto: se não houver emulador compatível, a ação fica apontando para a ROM e você configura manualmente em Editar jogo → Ações.</sys:String>
+    <sys:String x:Key="LOCBibliotecaRALaunchNotify">{0} jogo(s) configurado(s) para executar via emulador; {1} sem emulador compatível.</sys:String>
+    <sys:String x:Key="LOCBibliotecaRALaunchNotifyAll">{0} jogo(s) configurado(s) para executar via emulador; nenhum sem emulador compatível.</sys:String>
     <sys:String x:Key="LOCBibliotecaRAActivitySectionLabel">Atividade e tempo de jogo:</sys:String>
     <sys:String x:Key="LOCBibliotecaRASyncActivityLabel">Sincronizar última vez jogado (LastActivity)</sys:String>
     <sys:String x:Key="LOCBibliotecaRASyncPlaytimeLabel">Sincronizar tempo de jogo</sys:String>

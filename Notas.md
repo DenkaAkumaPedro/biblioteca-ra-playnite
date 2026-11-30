@@ -68,3 +68,38 @@ Testes Verção 0.1.2
    (o que dá pra datar corretamente é o tempo novo a partir de agora).
    ok
 
+Testes Verção 0.1.3
+
+1- os testes de sync deerram todos certo pelo visto
+   ok
+
+2- testei importação da pasta e deeu certo e ele reconheece os jogos intalados, mas não faz mais nada com isso tornando meio inutil, quero colocar um aviso que a configuração não vem junto e é nessesario configurar na barra ação do jogo a execução do jogo
+   → TRATADO (Modelo MK 1, 1.0.0): aviso adicionado — help logo abaixo do
+   checkbox "Detectar ROMs instaladas por hash MD5" nas configurações
+   (LOCBibliotecaRADetectHelp, pt_BR + en_US), explicando que a execução é
+   configurada automaticamente com um emulador compatível e, se não houver,
+   a ação fica apontando para a ROM (configuração manual em Editar jogo →
+   Ações).
+   ok
+
+3- levando em contra o item 2 trazer uma forma automatica de configuração da ação é um bom proximo passa para o projeto, ainda mais para as pessoas que não configuraram pelo playnite e podeream usar este adon direto. 
+   → TRATADO (Modelo MK 1, 1.0.0): `Services/LaunchActionService.cs` — a
+   cada atualização de biblioteca (OnLibraryUpdated, síncrono antes do sync
+   de atividade) os jogos instalados do addon com ação `File` de ROM ganham
+   ação `Emulator` automática: casa a extensão da ROM com os
+   `ImageExtensions` dos perfis (custom e built-in) dos emuladores do
+   Playnite, plataforma como desempate (extensão obrigatória); a ROM entra
+   em `Roms[0]` (o Playnite lança `Roms[0]`). Sem match → mantém a ação
+   `File` e conta como "sem emulador compatível"; ações já `Emulator`
+   (configuradas pelo usuário) nunca são tocadas. Notificação no fim do
+   passa (LOCBibliotecaRALaunchNotify/All) + `LastUnmatchedLaunchCount`
+   persistido para avisar só quando a contagem muda. Jogos novos do import
+   também são cobertos (Roms populado no BuildMetadata + passa após o
+   import).
+   ok
+
+4-como as funçoes que eu foquei ja foram resolvidas a proxima veerção sera a 1.0.0, pois acredito que como ele esta agora atenda os requesitos minimos de função
+   → TRATADO (Modelo MK 1, 1.0.0): bump para **1.0.0** em ambos os
+   `extension.yaml` + `UserAgent` `BibliotecaRA/1.0.0`; Notas/README/PLANO/
+   ESTADO atualizados.
+   ok

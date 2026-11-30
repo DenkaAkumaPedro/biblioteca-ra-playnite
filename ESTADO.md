@@ -1,6 +1,6 @@
 # Estado atual do projeto
 
-Atualizado em: 27/11/2026
+Atualizado em: 30/11/2026
 
 > Arquivo de memória entre sessões. Ler este arquivo junto com `PLANO.md` e
 > `REGRAS.md` ao iniciar qualquer trabalho neste projeto. Atualizar este
@@ -8,8 +8,43 @@ Atualizado em: 27/11/2026
 
 ## Situação
 
-- **Versão 0.1.3 no `Modelo MK 1`** — corrige o teste da 0.1.2 (relato no
-  `Notas.md`):
+- **Versão 1.0.0 no `Modelo MK 1`** — itens 2–4 do teste da 0.1.3 (relato no
+  `Notas.md`): aviso + configuração automática da ação de execução via
+  emulador + bump para 1.0.0 (versão mínima funcional decidida pelo usuário):
+  1. ✅ Aviso nas configurações: `LOCBibliotecaRADetectHelp` (pt_BR + en_US)
+     logo abaixo do checkbox "Detectar ROMs instaladas por hash MD5"
+     (`BibliotecaRASettingsView.xaml`) — explica que a execução é
+     configurada sozinha com emulador compatível e, sem emulador, a ação
+     fica na ROM (configuração manual em Editar jogo → Ações)
+  2. ✅ `Services/LaunchActionService.cs` (novo): a cada `OnLibraryUpdated`
+     (síncrono, **antes** dos guards do sync de atividade, dentro de
+     `BufferedUpdate`) percorre os jogos instalados do addon com ação de
+     play `File` cujo path é ROM (não `.exe/.bat/.cmd/.lnk`) e **sem** ação
+     `Emulator` existente; `FindMatch` casa extensão da ROM com os
+     `ImageExtensions` dos perfis custom (`CustomEmulatorProfile`) e
+     built-in (definição via `PlayniteApi.Emulation.GetEmulator(
+     emulator.BuiltInConfigId)` → perfil por `BuiltInProfileName`);
+     extensão obrigatória (explícita > wildcard `*`), **plataforma como
+     desempate** (bônus +1: custom = ∩ `PlatformIds`, built-in =
+     `SpecificationId`); empate → primeiro encontrado; placar máximo
+     (exata+plataforma) encerra a busca. Com match: troca a ação por
+     `Emulator` (`EmulatorId` + `EmulatorProfileId` = Id do perfil,
+     `IsPlayAction=true`, `Name` mantido) e garante a ROM em `Roms[0]`
+     (inserir/mover — o Playnite lança `Roms[0]`, confirmado em
+     `GamesEditor.cs`/`Scanner.cs` do Playnite). Sem match: mantém `File` e
+     conta `Unmatched`. Ações já `Emulator` nunca são tocadas
+  3. ✅ Notificação no fim do passa: `LOCBibliotecaRALaunchNotify` /
+     `LOCBibliotecaRALaunchNotifyAll` (pt_BR + en_US, com fallback PT);
+     avisa se `Converted > 0` **ou** se a contagem de "sem emulador" mudou
+     (`RaSettings.LastUnmatchedLaunchCount`, default −1, persistido só
+     quando muda). Erro no passa vira notificação de erro, sem derrubar o
+     sync de atividade
+  4. ✅ `BuildMetadata` popula `metadata.Roms` (jogos novos já entram com
+     ROM em `Roms[0]`; a passada após o import cobre ação + fix de Roms)
+  5. ✅ Versão **1.0.0** em ambos os `extension.yaml` + `UserAgent`
+     `BibliotecaRA/1.0.0`; Notas/README/ESTADO atualizados
+- **Antes disso (0.1.3) — teste da 0.1.2 (relato no
+  `Notas.md`):**
   1. ❌ Teste da 0.1.2: as sessões do GameActivity eram **substituídas** na
      data mais recente (3h + 2h → 1 sessão de 5h) em vez de acumular
   2. ✅ Causa: `UpsertSession` removia as sessões próprias e recriava uma só
@@ -61,7 +96,8 @@ Atualizado em: 27/11/2026
   4. ✅ `BibliotecaRA.cs`: notificação **informativa** no rate limit (não
      mais "Falha ao sincronizar atividade"); o tempo já consultado é
      aplicado mesmo na parada parcial
-- **`.pext` 0.1.2** ainda disponível; **0.1.3** sai no build desta leva
+- **`.pext` 1.0.0** sai no build desta leva (os anteriores continuam nas
+  releases)
 - Build Release sem erros (só aviso NU1903 do Newtonsoft 10.0.3, pinado
   de propósito pela versão do Playnite)
 - Repo `biblioteca-ra-playnite` no GitHub: push automático ativo
@@ -100,6 +136,34 @@ Atualizado em: 27/11/2026
 - **Janela de frescor**: cache de atividade vale 10 min (força total
   ignora); caches de tempo gravam a cada 10 consultas (cancelar não perde)
 
+## Como funciona a configuração de execução via emulador (1.0.0)
+
+- **Gatilho**: `OnLibraryUpdated` → `ConfigureLaunchActions()` chama o
+  `LaunchActionService.ConfigureInstalledGames()` **síncrono e antes** dos
+  guards do sync de atividade (evita corrida com o `Task.Run` do sync);
+  passa inteira dentro de `BufferedUpdate`
+- **O que converte**: jogo do addon (`PluginId`), instalado, com ação de
+  play `File` cujo path tem extensão de ROM (exclui `.exe/.bat/.cmd/.lnk`)
+  e **sem** nenhuma ação `Emulator` (ação do usuário nunca é tocada)
+- **Match emulador↔jogo** (decisão do usuário): extensão da ROM
+  **obrigatória**, plataforma só como desempate (bônus). Perfis custom
+  (`ImageExtensions` sem ponto + `Platforms` = Guids) e built-in (definição
+  `EmulatorDefinition` por `BuiltInConfigId`, perfil por
+  `BuiltInProfileName`, `Platforms` = specification ids). Placar:
+  exata×4 + bônus de plataforma; wildcard `*` vale menos; placar máximo
+  encerra a busca; empate → primeiro perfil encontrado
+- **Gravação**: troca a ação no lugar (`Type=Emulator`, `EmulatorId`,
+  `EmulatorProfileId` = Id do perfil, `IsPlayAction=true`) + garante a ROM
+  em `game.Roms[0]` (o Playnite usa `Roms[0]` como `SelectedRomPath`) +
+  `Games.Update`. Jogos novos: `BuildMetadata` já grava `Roms`; a passada
+  pós-import converte a ação
+- **Sem match**: mantém a ação `File` (jogo segue "jogável" apontando pra
+  ROM) e soma em `Unmatched`
+- **Notificação**: `Converted > 0` → aviso com contagem (chave
+  `...LaunchNotifyAll` se `Unmatched == 0`); ou, se a contagem de sem
+  emulador **mudou** (`LastUnmatchedLaunchCount`, salvo só quando muda) e
+  `Unmatched > 0` → aviso só do saldo. Erro no passa → notificação de erro
+
 ## Melhorias adiadas (guardadas para versão futura)
 
 O usuário pediu para lembrar — não implementar ainda:
@@ -116,8 +180,10 @@ O usuário pediu para lembrar — não implementar ainda:
 
 - Para a **v0.1.0** o usuário determinou o número (bump de minor, não da
   unidade mais baixa) — vale só para esta leva.
+- **v1.0.0** também foi decisão do usuário (marco: funções mínimas
+  completas, teste da 0.1.3 item 4) — vale só para esta leva.
 - Da próxima em diante volta a regra: **aumentar a unidade mais baixa**
-  (ex.: 0.1.0 → 0.1.1), a menos que o usuário peça outro número.
+  (ex.: 1.0.0 → 1.0.1), a menos que o usuário peça outro número.
 - Isso vale para o `Version` no `extension.yaml` (cópia em
   `playnite-plugin/` e a de conferência na pasta do modelo) antes do
   `dotnet build` + `Toolbox pack`.
@@ -137,17 +203,22 @@ O usuário pediu para lembrar — não implementar ainda:
 
 ## Próximo passo
 
-- Usuário instalar o `.pext` 0.1.3 do `Modelo MK 1`
-  (**Configurações → Add-ons → Instalar do arquivo**) e testar:
-  - jogar no RA → atualizar biblioteca → notificação com "**N sessões
-    novas no GameActivity**" e conferir no GameActivity que a sessão nova
-    entrou **ao lado** das antigas (data = última vez jogado), sem somar o
-    tempo em dobro
-  - atualizar a biblioteca 2× seguidas **sem jogar nada** → 0 sessões novas
-    e o tempo no GA não muda (idempotência)
-  - conferir `LastActivity`/`Playtime`/`PlayCount` nos detalhes do jogo no
-    Playnite (campo "Tempo de jogo")
-  - se o GameActivity não estiver instalado: só aviso no log, sem erro
+- Usuário instalar o `.pext` 1.0.0 do `Modelo MK 1`
+  (**Configurações → Add-ons → Instalar do arquivo**) e testar a
+  configuração automática de execução:
+  - ter um emulador configurado no Playnite (ex.: RetroArch com perfis) →
+    atualizar biblioteca → jogos detectados devem ganhar ação **Emulator**
+    (conferir em Editar jogo → Ações) e o Play deve abrir a ROM no emulador
+    (ação usa `Roms[0]`)
+  - notificação "**N jogo(s) configurado(s) para executar via emulador; M
+    sem emulador compatível**" no fim da atualização (na 1ª vez)
+  - atualizar a biblioteca de novo sem mudanças → sem notificação
+    (idempotência; `LastUnmatchedLaunchCount` salvo)
+  - jogo com ação configurada **manualmente** pelo usuário → não é tocado
+  - sem nenhum emulador no Playnite → ações continuam `File` (ROM) e o
+    aviso conta os sem emulador
+  - conferir o help abaixo do checkbox "Detectar ROMs instaladas" nas
+    configurações
 - Na volta: registrar resultados/bugs no `Notas.md` e decidir se vira
   release oficial ou próxima versão (eventuais correções B1/B2/B5 do sync
   ficam para a próxima; a divisão retroativa do histórico antigo por data
