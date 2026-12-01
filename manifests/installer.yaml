@@ -5,6 +5,6 @@ Packages:
       RequiredApiVersion: 6.17.0
       ReleaseDate: 2026-12-01
       Changelog:
-          - Sessões incrementais no GameActivity: o tempo acumula por delta em vez de substituir a sessão mais recente.
-          - Sincronização de atividade e tempo de jogo com tratamento de rate limit do RetroAchievements (429).
-          - Detecção de ROMs instaladas por hash MD5 e importação dos jogos da sua conta.
+          - "Sessões incrementais no GameActivity — o tempo acumula por delta em vez de substituir a sessão mais recente."
+          - "Sincronização de atividade e tempo de jogo com tratamento de rate limit do RetroAchievements (429)."
+          - "Detecção de ROMs instaladas por hash MD5 e importação dos jogos da sua conta."
