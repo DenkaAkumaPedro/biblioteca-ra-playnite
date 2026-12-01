@@ -90,7 +90,10 @@ não por permissão. **Nada** de escrita lá.
 - `git commit` e `git push` **automáticos autorizados**: sempre que houver
   mudanças nesta pasta do projeto, commitar e enviar ao GitHub (pedido
   explícito do usuário, vale até que ele peça o contrário)
-- `git tag` e `gh release` — a pedido do usuário (publicação de versão)
+- `git tag` e `gh release` — a pedido do usuário (publicação de versão).
+  Exceção já autorizada: `gh release create` é permitido para **versões que
+  já passaram por testes e estão descritas no `Notas.md`**. Versão não
+  testada (ex.: 1.0.0) só vira release **depois** do teste do usuário
 - Reescrever histórico, forçar push, mexer em branch — proibido
 - Repositório: `github.com/DenkaAkumaPedro/biblioteca-ra-playnite` — é a
   única escrita permitida fora da pasta do projeto
@@ -150,7 +153,21 @@ como exemplo). Leitura não altera nada. Escrita, nunca.
 
 ---
 
-## 7. Resumo em uma linha
+## 7. Documentação em inglês
+
+Arquivos importantes sempre têm **cópia em inglês** para globalizar a
+informação:
+
+- `README.md` é **obrigatório em inglês** (é o que o GitHub exibe por
+  padrão); o `README.pt-BR.md` é a cópia secundária em português
+- Demais docs (`REGRAS.md`, `ESTADO.md`, `PLANO.md`, `Notas.md`) ganham
+  cópia em inglês (`*.EN.md`) **conforme forem mudados** — não precisa
+  traduzir tudo de uma vez, mas toda alteração num doc importante cria ou
+  atualiza a versão EN dele
+
+---
+
+## 8. Resumo em uma linha
 
 > Ler antes de decidir. Escrever só dentro da pasta do projeto.
 > Fora disso, perguntar.

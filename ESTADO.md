@@ -1,6 +1,6 @@
 # Estado atual do projeto
 
-Atualizado em: 30/11/2026
+Atualizado em: 01/12/2026
 
 > Arquivo de memória entre sessões. Ler este arquivo junto com `PLANO.md` e
 > `REGRAS.md` ao iniciar qualquer trabalho neste projeto. Atualizar este
@@ -8,9 +8,38 @@ Atualizado em: 30/11/2026
 
 ## Situação
 
-- **Versão 1.0.0 no `Modelo MK 1`** — itens 2–4 do teste da 0.1.3 (relato no
-  `Notas.md`): aviso + configuração automática da ação de execução via
-  emulador + bump para 1.0.0 (versão mínima funcional decidida pelo usuário):
+- **Plano do `Proximo_Plano.md` executado por completo (01/12/2026):**
+  1. ✅ **Releases 0.0.2 → 0.1.3 publicadas** no GitHub (tags com target no
+     commit de cada versão, assets `BibliotecaRA_0_0_2.pext` …
+     `BibliotecaRA_0_1_3.pext`, notas em PT tiradas do `Notas.md`);
+     **v0.1.3 é a Latest**; 1.0.0 continua sem release (aguarda teste)
+  2. ✅ `manifests/installer.yaml` → **0.1.3** (PackageUrl da tag v0.1.3,
+     RequiredApiVersion 6.17.0, ReleaseDate 2026-12-01, changelog curto)
+  3. ✅ **README EN primário**: `README.md` reescrito em inglês (estrutura
+     com MK2 ativo/MK1 congelado, link das releases, regra de release); o
+     antigo virou `README.pt-BR.md` com banner apontando pro EN e comandos/
+     estrutura atualizados pro MK2
+  4. ✅ **REGRAS.md** ganhou: (a) §4 Git — `gh release create` autorizado
+     para versões testadas e descritas no `Notas.md`, não testadas só após
+     o teste do usuário; (b) nova **§7 Documentação em inglês** — README
+     obrigatório em EN (pt-BR secundário), demais docs ganham cópia
+     `*.EN.md` conforme forem mudados (§ "Resumo" virou §8)
+  5. ✅ **`Projeto MK2/` criado**: cópia do `Modelo MK 1/playnite-plugin`
+     sem bin/obj + `extension.yaml` (1.0.0) + pexts 0.1.3 e 1.0.0; sem
+     snapshots de PLANO/REGRAS (raiz é a fonte de verdade); build Release
+     ok (só NU1903)
+  6. ✅ **CI + addon.yaml apontam pro MK2**: `build.yml` builda
+     `Projeto MK2/playnite-plugin/BibliotecaRA.slnx`; `addon.yaml` IconUrl
+     → `Projeto%20MK2/playnite-plugin/icon.png`
+  7. ✅ **MK1 limpo e congelado**: pexts 0.1.0–0.1.3 apagados do `Modelo MK 1`
+     (0.1.3 copiado pro MK2; 1.0.0 ficou); pexts antigos 0.1.x não estão no
+     git (`*.pext` é gitignored) — as releases são a cópia
+  8. ✅ Docs: `PLANO.md` §6 (árvore com MK2 ativo + MK1 congelado) e este
+     `ESTADO.md` atualizados
+- **Versão 1.0.0 no código (agora em `Projeto MK2`)** — itens 2–4 do teste
+  da 0.1.3 (relato no `Notas.md`): aviso + configuração automática da ação
+  de execução via emulador + bump para 1.0.0 (versão mínima funcional
+  decidida pelo usuário):
   1. ✅ Aviso nas configurações: `LOCBibliotecaRADetectHelp` (pt_BR + en_US)
      logo abaixo do checkbox "Detectar ROMs instaladas por hash MD5"
      (`BibliotecaRASettingsView.xaml`) — explica que a execução é
@@ -101,10 +130,12 @@ Atualizado em: 30/11/2026
 - Build Release sem erros (só aviso NU1903 do Newtonsoft 10.0.3, pinado
   de propósito pela versão do Playnite)
 - Repo `biblioteca-ra-playnite` no GitHub: push automático ativo
-- CI (`build.yml`) compila o **Modelo MK 1**
+- CI (`build.yml`) compila o **Projeto MK 2**
 - Fase 6 (metadados detalhados) e backlog continuam fora do escopo
-- **Release oficial** (`manifests/installer.yaml`, tag, `gh release`)
-  continua só a pedido do usuário
+- **Releases no GitHub**: 0.0.1 (antiga), 0.0.2, 0.1.0, 0.1.1, 0.1.2,
+  0.1.3 (Latest) publicadas; `manifests/installer.yaml` aponta para 0.1.3.
+  Release da **1.0.0 continua só a pedido do usuário** (após o teste — regra
+  nova na REGRAS §4)
 
 ## Como funciona a sincronização de atividade (0.1.3)
 
@@ -185,25 +216,30 @@ O usuário pediu para lembrar — não implementar ainda:
 - Da próxima em diante volta a regra: **aumentar a unidade mais baixa**
   (ex.: 1.0.0 → 1.0.1), a menos que o usuário peça outro número.
 - Isso vale para o `Version` no `extension.yaml` (cópia em
-  `playnite-plugin/` e a de conferência na pasta do modelo) antes do
-  `dotnet build` + `Toolbox pack`.
+  `Projeto MK2/playnite-plugin/` e a de conferência na pasta do MK2) antes
+  do `dotnet build` + `Toolbox pack`.
 - Bump para release oficial (`manifests/installer.yaml`, tag, `gh release`)
-  continua só a pedido do usuário.
+  segue a REGRAS §4: versão já testada e descrita no `Notas.md` é liberado;
+  não testada espera o teste do usuário.
 
 ## Congelamentos
 
 - **`Modelo Base` é referência congelada para sempre** (o modelo mais
   simples do projeto). Não alterar nada dentro dela — nem código, nem
   documentação — sem pedido explícito do usuário.
+- **`Modelo MK 1` está congelado a partir da 1.0.0** — virou referência
+  (junto com o Modelo Base): não alterar nada dentro dele sem pedido
+  explícito do usuário. O desenvolvimento ativo é o **`Projeto MK2`**.
 - As cópias de `PLANO.md`/`REGRAS.md` dentro de `Modelo Base` são snapshot;
   **parar de sincronizar** por lá. Mesma coisa para as cópias dentro de
-  `Modelo MK 1` — fonte de verdade é a raiz.
+  `Modelo MK 1` — fonte de verdade é a raiz. O `Projeto MK2` não tem
+  snapshots (a raiz continua sendo a fonte de verdade).
 - `Modelo Teste 01` foi deletado a pedido do usuário (histórico no git).
 - O congelamento vale até o usuário pedir o contrário.
 
 ## Próximo passo
 
-- Usuário instalar o `.pext` 1.0.0 do `Modelo MK 1`
+- Usuário instalar o `.pext` 1.0.0 do `Projeto MK2`
   (**Configurações → Add-ons → Instalar do arquivo**) e testar a
   configuração automática de execução:
   - ter um emulador configurado no Playnite (ex.: RetroArch com perfis) →

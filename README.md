@@ -1,185 +1,200 @@
-# Biblioteca RA no Playnite
+# Biblioteca RA for Playnite
 
-Addon para o **Playnite** que importa o catálogo do
-[RetroAchievements](https://retroachievements.org) para a biblioteca do
-usuário, detectando quais ROMs você já tem no PC por hash MD5.
+> 🌐 **Versão em português: [README.pt-BR.md](README.pt-BR.md)**
 
-> **Versão: 1.0.0** — importação + atividade/tempo de jogo, com
-> tratamento de rate limit do RA (429), sessões **incrementais** no
-> GameActivity e **configuração automática da execução via emulador**.
-> Veja
-> [PLANO.md](PLANO.md) para o escopo completo e [REGRAS.md](REGRAS.md) para
-> as regras de operação deste projeto.
+A **Playnite** addon that imports the
+[RetroAchievements](https://retroachievements.org) catalog into the user's
+library, detecting which ROMs you already have on your PC by MD5 hash.
 
-## O que faz (Modelo MK 1)
+> **Version: 1.0.0** — import + playtime/activity sync, RetroAchievements
+> rate-limit handling (429), **incremental** GameActivity sessions and
+> **automatic emulator launch-action setup**. See [PLANO.md](PLANO.md) for
+> the full scope and [REGRAS.md](REGRAS.md) for this project's operating
+> rules.
 
-- Importa os jogos da **sua conta do RetroAchievements** (jogos com progresso
-  no site) para a biblioteca do Playnite
-- Detecta ROMs instaladas: varre as pastas que você indicar, calcula o MD5
-  de cada arquivo e casa com os hashes oficiais do RA — match exato, nada de
-  adivinhar por nome de arquivo
-- Jogos detectados no PC que **não** estão na sua conta também entram no
-  import (união conta ∪ detectados)
-- O catálogo completo do RA **não** é importado — só é baixado como cache
-  interno de hashes, e apenas se a detecção de ROMs estiver ligada
-- Preenche: nome, plataforma, ícone e link para a página do jogo no RA
-- Jogo detectado como instalado ganha `GameAction` apontando para a ROM e,
-  a cada atualização de biblioteca, o addon **configura a execução via
-  emulador** sozinho: casa a extensão da ROM (e a plataforma, como
-  desempate) com os perfis dos emuladores já configurados no Playnite e
-  troca a ação `File` por `Emulator` (mantendo a ROM em `Roms`). Sem
-  emulador compatível, a ação continua apontando para a ROM e uma
-  notificação avisa quantos jogos ficaram sem emulador
-- **Sincroniza atividade e tempo de jogo** a cada atualização de biblioteca:
-  - `LastActivity` = última vez jogado no RA (só avança, nunca retrocede)
-  - `PlayCount` = 1 quando há atividade no RA e estava zerado
-  - `Playtime` = **max(tempo local, tempo do RA)** — só sobe, nunca diminui
-  - **Sessões no GameActivity** (checkbox, padrão ligado): a cada sync o addon
-    anexa uma sessão nova só com o tempo **jogado desde a sync anterior**,
-    datada na última vez jogado no RA — sem isso o GA ignora o `Playtime` do
-    Playnite e não mostra o tempo nas estatísticas dele
-- Cache local com validade configurável (a API do RA exige cache agressivo)
-- Web API Key e usuário guardados só nas configurações locais (`ExtensionsData`)
-- Ícone oficial do RetroAchievements (joystick do repo RAWeb)
+## What it does (Projeto MK 2)
 
-## Instalar
+- Imports the games from **your RetroAchievements account** (games with
+  progress on the site) into the Playnite library
+- Detects installed ROMs: scans the folders you choose, computes the MD5 of
+  each file and matches it against RA's official hashes — exact match, no
+  guessing by filename
+- Games detected on your PC that are **not** in your account are also
+  imported (account ∪ detected)
+- The full RA catalog is **never** imported — it is only downloaded as an
+  internal hash cache, and only when ROM detection is enabled
+- Fills in name, platform, icon and a link to the game's page on RA
+- A game detected as installed gets a `GameAction` pointing to the ROM and,
+  on every library update, the addon **sets up emulator launch** by itself:
+  it matches the ROM extension (and platform, as a tie-breaker) with the
+  profiles of the emulators already configured in Playnite and swaps the
+  `File` action for `Emulator` (keeping the ROM in `Roms`). With no
+  compatible emulator the action keeps pointing at the ROM and a
+  notification reports how many games were left without an emulator
+- **Syncs activity and playtime** on every library update:
+  - `LastActivity` = last time played on RA (only moves forward)
+  - `PlayCount` = 1 when there is RA activity and it was zero
+  - `Playtime` = **max(local time, RA time)** — only goes up
+  - **GameActivity sessions** (checkbox, on by default): each sync appends a
+    new session with only the time played **since the previous sync**, dated
+    on the last time played on RA — without this the GA ignores Playnite's
+    `Playtime` and shows no time in its stats
+- Local cache with a configurable lifetime (the RA API requires aggressive
+  caching)
+- Web API Key and username stored only in local settings (`ExtensionsData`)
+- Official RetroAchievements icon (joystick from the RAWeb repo)
 
-1. Baixe o `.pext` da [página de releases](https://github.com/DenkaAkumaPedro/biblioteca-ra-playnite/releases)
-   ou gere localmente com o `Toolbox pack` (ver **Desenvolver**)
-2. No Playnite: **Configurações → Add-ons → Instalar do arquivo** e escolha
-   o arquivo baixado
-3. Reinicie o Playnite quando solicitado
+## Install
 
-## Usar
+1. Download the `.pext` from the
+   [releases page](https://github.com/DenkaAkumaPedro/biblioteca-ra-playnite/releases)
+   or build it locally with `Toolbox pack` (see **Develop**)
+2. In Playnite: **Settings → Add-ons → Install from file** and pick the
+   downloaded file
+3. Restart Playnite when asked
 
-1. Abra **Configurações → Add-ons → Biblioteca RA → Configurar**
-2. Cole sua **Web API Key**: no site do RA, vá em
+## Usage
+
+1. Open **Settings → Add-ons → Biblioteca RA → Configure**
+2. Paste your **Web API Key**: on the RA site, go to
    [Control Panel → Keys](https://retroachievements.org/controlpanel.php)
-   e copie a chave (ela nunca é gravada no código nem enviada a terceiros
-   além do próprio RA)
-3. Informe seu **usuário do RetroAchievements** (nome no site, não a chave)
-4. Adiciona as **pastas de ROM** do seu PC (ou use o botão
-   **Importar pastas dos jogos** para coletar automaticamente as pastas das
-   ROMs/ação de arquivo dos jogos já vinculados no Playnite)
-5. Ajuste as **extensões de arquivo** se quiser (padrão cobre os formats
-   comuns de retro)
-6. Confira os checkboxes de **atividade e tempo de jogo** (padrão ligado),
-   incluindo **Gravar sessão no GameActivity** (precisa do plugin
+   and copy the key (it is never written into the code or sent to third
+   parties other than RA itself)
+3. Enter your **RetroAchievements username** (the site name, not the key)
+4. Add your PC's **ROM folders** (or use the **Import game folders** button
+   to automatically collect the folders of ROMs/file actions from games
+   already linked in Playnite)
+5. Adjust the **file extensions** if you want (the default covers common
+   retro formats)
+6. Check the **activity and playtime** checkboxes (on by default),
+   including **Write session to GameActivity** (requires the
    [GameActivity](https://github.com/Lacro59/playnite-gameactivity-plugin)
-   instalado para aparecer lá)
-7. Clique em **Testar conexão** para confirmar chave e usuário
-8. Volte à biblioteca e use **Atualizar biblioteca** do Playnite — os jogos
-   da sua conta serão baixados e cacheados na primeira vez, e a atividade
-   é sincronizada em seguida
+   plugin to show up there)
+7. Click **Test connection** to confirm key and username
+8. Go back to the library and run Playnite's **Update library** — your
+   account games are downloaded and cached on the first run, and activity
+   is synced right after
 
-### Botões das configurações
+### Settings buttons
 
-| Botão | Função |
-|-------|--------|
-| Testar conexão | Valida a Web API Key e (se informado) o usuário |
-| Forçar atualização da biblioteca | Baixa de novo os jogos da conta, atualiza o cache de hashes (se ligado) e **refaz a sincronização de atividade/tempo com força total** |
-| Limpar cache | Apaga todos os caches locais (biblioteca, hashes **e atividade**) — próxima atualização baixa de novo |
-| Importar pastas dos jogos | Coleta as pastas das ROMs e ações de arquivo dos jogos do Playnite para a lista de pastas |
+| Button | Function |
+|--------|----------|
+| Test connection | Validates the Web API Key and (if set) the username |
+| Force library update | Re-downloads the account games, refreshes the hash cache (if enabled) and **reruns the activity/playtime sync at full force** |
+| Clear cache | Deletes all local caches (library, hashes **and activity**) — the next update downloads everything again |
+| Import game folders | Collects the ROM folders and file actions of Playnite games into the folder list |
 
-## Desenvolver
+## Develop
 
-### Requisitos
+### Requirements
 
-- .NET SDK (build `net462`; o pacote de reference assemblies já vem no cache)
-- Playnite 10 com `Toolbox.exe` (veio junto com o Playnite)
+- .NET SDK (builds `net462`; the reference assemblies package comes from
+  the cache)
+- Playnite 10 with `Toolbox.exe` (ships with Playnite)
 
-### Comandos
+### Commands
 
 ```powershell
 # build
-dotnet build "Modelo MK 1/playnite-plugin/BibliotecaRA.slnx" -c Release
+dotnet build "Projeto MK2/playnite-plugin/BibliotecaRA.slnx" -c Release
 
-# empacotar (gera o .pext dentro de "Modelo MK 1")
-& "C:\caminho\do\Playnite\Toolbox.exe" pack `
-  "Modelo MK 1/playnite-plugin/bin/Release/net462" `
-  "Modelo MK 1"
+# pack (generates the .pext inside "Projeto MK2")
+& "C:\path\to\Playnite\Toolbox.exe" pack `
+  "Projeto MK2/playnite-plugin/bin/Release/net462" `
+  "Projeto MK2"
 
-# validar o manifest do addon browser
-& "C:\caminho\do\Playnite\Toolbox.exe" verify addon addon.yaml
+# validate the addon browser manifest
+& "C:\path\to\Playnite\Toolbox.exe" verify addon addon.yaml
 ```
 
-### Estrutura
+### Structure
 
 ```
-├── addon.yaml                  manifest exibido no navegador de addons do Playnite
-├── manifests/installer.yaml    manifesto de instalação (aponta para a release)
-├── .github/workflows/build.yml CI: build do Modelo MK 1 a cada push
-├── Notas.md                    bugs relatados nos testes
-├── ESTADO.md                   memória de estado entre sessões
-├── Modelo Base/                referência CONGELADA para sempre (o modelo mais simples)
-└── Modelo MK 1/                versão ativa de desenvolvimento
-    └── playnite-plugin/        projeto C# (net462, PlayniteSDK 6.17.0)
+├── addon.yaml                  manifest shown in Playnite's addon browser
+├── manifests/installer.yaml    installer manifest (points to the release)
+├── .github/workflows/build.yml CI: builds Projeto MK2 on every push
+├── Notas.md                    bugs reported during testing
+├── ESTADO.md                   session-to-session state memory
+├── README.md                   this file (English, primary)
+├── README.pt-BR.md             Portuguese readme (secondary)
+├── Modelo Base/                FROZEN reference forever (the simplest model)
+├── Modelo MK 1/                FROZEN from 1.0.0 — reference only
+└── Projeto MK2/                active development (version 1.0.0)
+    ├── extension.yaml          copy for checking; the real one comes from the build
+    ├── BibliotecaRA_..._0_1_3.pext
+    ├── BibliotecaRA_..._1_0_0.pext
+    └── playnite-plugin/        C# project (net462, PlayniteSDK 6.17.0)
         ├── BibliotecaRA.cs             LibraryPlugin + GetGames() + OnLibraryUpdated()
-        ├── BibliotecaRASettings*.cs/xaml  configurações (key + usuário do RA)
-        ├── Models/                     modelos da API do RA + settings
-        ├── Services/                   ApiClient, biblioteca da conta, hash MD5, atividade
+        ├── BibliotecaRASettings*.cs/xaml  settings (key + RA username)
+        ├── Models/                     RA API models + settings
+        ├── Services/                   ApiClient, account library, MD5 hash, activity
         └── Localization/               en_US.xaml, pt_BR.xaml
 ```
 
-### Publicação (automático)
+### Publishing (automatic)
 
-- **Push automático**: sempre que há mudanças nesta pasta, elas são commitadas
-  e enviadas ao GitHub (autorizado pelo usuário até pedir o contrário)
-- **CI**: o GitHub Actions compila o projeto a cada push
-- **Release**: nova versão = bump no `extension.yaml` + `manifests/installer.yaml`
-  + `gh release create` com o `.pext` anexado
+- **Auto push**: changes in this folder are committed and pushed to GitHub
+  (authorized by the user until they say otherwise)
+- **CI**: GitHub Actions compiles the project on every push
+- **Release**: new version = bump in `extension.yaml` +
+  `manifests/installer.yaml` + `gh release create` with the `.pext`
+  attached. A release is only created for versions that already passed
+  testing and are recorded in `Notas.md` (untested versions, e.g. 1.0.0,
+  wait for the user's test first)
 
-### Regras do SDK (não violar)
+### SDK rules (do not violate)
 
-- Referenciar só `PlayniteSDK` — nunca `Playnite.dll` / `Playnite.Common`
-- `Newtonsoft.Json` fixo em **10.0.3** (a versão que o Playnite usa)
-- Dado de usuário só em `GetPluginUserDataPath()` — nunca na pasta da extensão
+- Reference only `PlayniteSDK` — never `Playnite.dll` / `Playnite.Common`
+- `Newtonsoft.Json` pinned to **10.0.3** (the version Playnite uses)
+- User data only in `GetPluginUserDataPath()` — never in the extension
+  folder
 
-## Limitações conhecidas (Modelo MK 1)
+## Known limitations (Projeto MK 2)
 
-- Gênero, desenvolvedora e editora não vêm da lista da conta (Fase 6,
-  metadados detalhados, fica para depois)
-- Plataformas usam o nome do RA como está (ex.: "Mega Drive") — renomeie no
-  Playnite se preferir outro nome
-- Mensagens de status/erro das configurações estão em português; os rótulos
-  têm en_US e pt_BR
-- A Web API Key do RA pode ser bloqueada por rate limit se você forçar
-  atualizações repetidas em pouco tempo
-- Com detecção de ROMs ligada, a 1ª sincronização baixa o catálogo de
-  hashes inteiro (necessário — a API não busca por MD5); depois usa cache
-- **Tempo de jogo**: a 1ª sincronização consulta 1 requisição por jogo
-  jogado no RA, a 1 req/s para respeitar o rate limit do site (≈8–9 min
-  para 500 jogos, com progresso no status/log); depois só busca jogos
-  novos ou jogados desde a última sync. O tempo aplicado é sempre o maior
-  entre o local e o do RA. Se o RA responder 429, o addon espera (15/60/180s,
-  respeitando o `Retry-After`), pausa todas as requisições e, se ainda
-  assim estourar, para com o cache parcial salvo — a próxima sync continua
-  de onde parou (notificação informativa, não é falha)
-- **Atividade**: a data do RA vem em UTC e é convertida para o fuso local;
-  `LastActivity` só avança (nunca retrocede), `PlayCount` só vira 1
-- **GameActivity**: o plugin GameActivity ignora o campo `Playtime` do
-  Playnite nas estatísticas dele (só soma as sessões próprias). Com a
-  checkbox ligada, o addon grava **sessões incrementais** por jogo: a soma
-  das sessões da extensão (identificadas por `SourceID` fixo) é a base, e
-  cada sincronização anexa uma sessão nova só com o tempo desde a anterior,
-  datada na última vez jogado — as sessões antigas ficam e sync repetida sem
-  jogo novo não grava nada (não infla tempo; a sessão única das versões
-  anteriores vira a base). **Limite:** a API do RA não expõe histórico por
-  sessão/dia, então jogadas feitas entre duas sincronizações viram uma
-  sessão só, e o histórico antigo não é dividido por data. Sem o
-  GameActivity instalado, a sincronização segue e só avisa no log. Sessões
-  de jogos lançados pelo Playnite são contadas à parte pelo GA (mesma
-  limitação dos outros addons)
-- A sincronização automática de atividade roda em segundo plano a cada
-  atualização de biblioteca (resultado no log; notificação só quando algo
-  mudou ou falha)
-- Progresso do `GetGames` (import/detecção) não aparece na UI do Playnite
-  (só no log) — adiado
-- Cancelar no meio do download do catálogo não retoma de onde parou —
-  adiado (o cache de tempo de jogo **já** grava incrementalmente)
+- Genre, developer and publisher do not come from the account list
+  (detailed-metadata phase 6 is postponed)
+- Platforms keep the RA name as-is (e.g. "Mega Drive") — rename them in
+  Playnite if you prefer
+- Settings status/error messages are in Portuguese; labels have en_US and
+  pt_BR
+- The RA Web API Key may be blocked by rate limit if you force updates
+  repeatedly in a short time
+- With ROM detection enabled, the 1st sync downloads the whole hash catalog
+  (required — the API does not look up by MD5); afterwards it uses the cache
+- **Playtime**: the 1st sync issues 1 request per game played on RA, at
+  1 req/s to respect the site's rate limit (≈8–9 min for 500 games, with
+  progress in the status/log); afterwards only games new or played since the
+  last sync are fetched. The applied time is always the larger of local vs
+  RA. If RA answers 429, the addon waits (15/60/180s, honoring
+  `Retry-After`), pauses all requests and, if it still exhausts, stops with
+  the partial cache saved — the next sync continues where it left off
+  (informational notice, not a failure)
+- **Activity**: the RA date comes in UTC and is converted to local time;
+  `LastActivity` only moves forward (never backward), `PlayCount` only turns
+  to 1
+- **GameActivity**: the GameActivity plugin ignores Playnite's `Playtime`
+  field in its stats (it only sums its own sessions). With the checkbox on,
+  the addon writes **incremental sessions** per game: the sum of the
+  extension's sessions (identified by a fixed `SourceID`) is the base, and
+  each sync appends a new session with only the time since the previous one,
+  dated on the last time played — old sessions stay and a repeated sync with
+  no new game writes nothing (no time inflation; the single session written
+  by older versions becomes the base). **Limit:** the RA API does not expose
+  per-session/per-day history, so plays between two syncs become a single
+  session and the old history is not split by date. Without GameActivity
+  installed the sync goes on and only logs a notice. Sessions of games
+  launched by Playnite are counted separately by GA (same limitation as
+  other addons)
+- Automatic activity sync runs in the background on every library update
+  (result in the log; a notification only when something changed or failed)
+- `GetGames` progress (import/detection) does not appear in Playnite's UI
+  (log only) — postponed
+- Cancelling mid-download of the catalog does not resume where it left off —
+  postponed (the playtime cache **already** writes incrementally)
 
 ## Links
 
 - Repo: <https://github.com/DenkaAkumaPedro/biblioteca-ra-playnite>
-- API do RA: <https://api-docs.retroachievements.org/>
-- SDK do Playnite: <https://api.playnite.link/docs/tutorials/extensions/plugins.html>
+- Releases: <https://github.com/DenkaAkumaPedro/biblioteca-ra-playnite/releases>
+- RA API: <https://api-docs.retroachievements.org/>
+- Playnite SDK: <https://api.playnite.link/docs/tutorials/extensions/plugins.html>
